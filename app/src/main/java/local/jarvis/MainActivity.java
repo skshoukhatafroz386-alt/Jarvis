@@ -7,7 +7,7 @@ public class MainActivity extends Activity {
 
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
-  pendingAssist = Intent.ACTION_ASSIST.equals(getIntent().getAction());
+  pendingAssist = Intent.ACTION_ASSIST.equals(getIntent().getAction()); if (pendingAssist) wake();
   getWindow().setStatusBarColor(0xFF02060A); getWindow().setNavigationBarColor(0xFF02060A);
   web = new WebView(this); web.setBackgroundColor(0xFF02060A); setContentView(web);
   WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setBlockNetworkLoads(true);
