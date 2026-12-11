@@ -63,7 +63,14 @@ function speak(t){$('tr').textContent=t;setState('speak');Native.say(t);setTimeo
 function go(url,msg){speak(msg);Native.open(url)}
 function handle(raw){const t=raw.trim(),l=t.toLowerCase();if(!l){setState('idle');return}
  $('tr').textContent=t;setState('think');
- let m;
+ let m; if(/^(?:unlock|unlock (?:the )?(?:phone|screen)|wake up)$/.test(l)){Native.unlock();return}
+ if(m=l.match(/^set emergency (?:number|contact)(?: to)?\s+(.+)/)){
+  const n=m[1].replace(/[^\d+]/g,'');
+  if(n.replace(/\D/g,'').length<10){speak('That number looks incomplete.');return}
+  Native.setEmergency(n);speak('Emergency number saved.');return}
+ if(/^(?:emergency|sos)\b/.test(l)){speak('Calling your emergency contact.');Native.emergencyCall();return}
+ if(m=l.match(/^(?:play|search|open|watch)\s+(.+?)\s+on\s+youtube$/)){
+  go('https://www.youtube.com/results?search_query='+encodeURIComponent(m[1]),'Searching YouTube for '+m[1]);return}
  if(m=l.match(/^(?:open|launch|start)\s+(.+)/)){
   if(Native.openByName(m[1]))speak('Opening '+m[1]);else speak('I could not find '+m[1]);return}
  if(m=l.match(/^(?:youtube|play)\s+(.+)/)){go('https://www.youtube.com/results?search_query='+encodeURIComponent(m[1]),'Searching YouTube for '+m[1]);return}
