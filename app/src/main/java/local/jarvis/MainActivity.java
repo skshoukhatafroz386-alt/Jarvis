@@ -22,9 +22,7 @@ public class MainActivity extends Activity {
 
  @Override protected void onNewIntent(Intent i) {
   super.onNewIntent(i); setIntent(i);
-  if (Intent.ACTION_ASSIST.equals(i.getAction())) startListening();
- }
-
+  if (Intent.ACTION_ASSIST.equals(i.getAction())) { wake(); startListening(); }
  @Override public void onBackPressed() { }
 
  void notice(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
