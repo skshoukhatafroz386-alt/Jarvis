@@ -78,6 +78,7 @@ function handle(raw){const t=raw.trim(),l=t.toLowerCase();if(!l){setState('idle'
  if(/\btime\b/.test(l)){speak('It is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));return}
  m=l.match(/^(?:search|google|find)\s+(.+)/);const s=m?m[1]:t;
  go('https://www.google.com/search?q='+encodeURIComponent(s),'Searching for '+s)}
+window.jarvisSay=t=>speak(t);
 window.jarvisVoice=t=>{if(t)handle(t);else{$('tr').textContent='Did not catch that';setState('idle')}};
 window.jarvisPartial=t=>{$('tr').textContent=t};
 window.jarvisState=s=>setState(s);
