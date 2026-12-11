@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jarvis</title>
+<style>
+:root{--bg:#02060a;--ink:#d6f8ff;--dim:#5b8794;--acc:#00e5ff;--line:rgba(0,229,255,.18);--glass:rgba(4,22,32,.55);--mono:ui-monospace,Consolas,monospace}
+body[data-s=listen]{--acc:#00ff9c}body[data-s=think]{--acc:#ffb020}body[data-s=speak]{--acc:#ff3d7f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden}
+#grid{position:fixed;inset:0;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/44px 44px;opacity:.35;mask:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%);-webkit-mask:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%);animation:gm 8s linear infinite}
+@keyframes gm{to{background-position:0 44px,44px 0}}
+#glow{position:fixed;left:50%;top:-10%;width:140vw;height:60vh;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,229,255,.18),transparent 65%);pointer-events:none}
+.app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 10px}
+.clock{text-align:center}
+.greet{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--acc)}
+#time{font-size:64px;font-weight:200;letter-spacing:.04em;text-shadow:0 0 24px var(--acc);line-height:1.1}
+#date{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase}
+.orbwrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 8px}
+.orb{position:relative;width:104px;height:104px;border-radius:50%;border:1px solid var(--acc);background:radial-gradient(circle at 35% 30%,#fff,var(--acc) 30%,rgba(0,0,0,0) 72%);box-shadow:0 0 30px var(--acc),0 0 80px rgba(0,229,255,.35),inset 0 0 20px rgba(255,255,255,.35);animation:br 3s ease-in-out infinite;cursor:pointer}
+.orb::before,.orb::after{content:"";position:absolute;border-radius:50%;border:1px dashed var(--acc);inset:-12px;animation:sp 9s linear infinite}
+.orb::after{inset:-22px;border-style:dotted;animation-direction:reverse;opacity:.6}
+body[data-s=listen] .orb{animation-duration:.8s}body[data-s=speak] .orb{animation-duration:.5s}
+@keyframes br{50%{transform:scale(1.08)}}@keyframes sp{to{transform:rotate(360deg)}}
+#st{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--acc)}
+#tr{min-height:20px;font-size:14px;color:var(--ink);text-align:center;padding:0 10px}
+.bar{display:flex;gap:8px;margin:6px 0}
+.bar input{flex:1;min-width:0;background:var(--glass);border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:12px 14px;font-size:15px;outline:none;backdrop-filter:blur(8px)}
+.bar input:focus{border-color:var(--acc)}
+.bar button{background:var(--glass);border:1px solid var(--line);border-radius:14px;color:var(--acc);padding:0 14px;font-size:12px;font-family:var(--mono)}
+#apps{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:10px 2px 18px;align-content:start;-webkit-overflow-scrolling:touch}
+.ap{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+.ap i{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:600;border:1px solid var(--line);background:var(--glass);box-shadow:0 0 12px rgba(0,229,255,.12);backdrop-filter:blur(8px)}
+.ap:active i{transform:scale(.92);border-color:var(--acc)}
+.ap span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style></head><body data-s="idle">
+<div id="grid"></div><div id="glow"></div>
+<div class="app">
+ <div class="clock"><div class="greet" id="greet">HELLO</div><div id="time">--:--</div><div id="date"></div></div>
+ <div class="orbwrap"><div class="orb" id="orb"></div><div id="st">TAP TO SPEAK</div><div id="tr"></div></div>
+ <form class="bar" id="f"><input id="q" placeholder="Type a command or search apps" autocomplete="off"><button type="button" id="b1">ASSIST</button><button type="button" id="b2">HOME</button></form>
+ <div id="apps"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ST={idle:'TAP TO SPEAK',listen:'LISTENING',think:'PROCESSING',speak:'SPEAKING'};
+function setState(s){document.body.dataset.s=s;$('st').textContent=ST[s]||s}
+function tick(){const d=new Date(),h=d.getHours();
+ $('time').textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ $('date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+ $('greet').textContent=h<12?'GOOD MORNING':h<17?'GOOD AFTERNOON':'GOOD EVENING'}
+tick();setInterval(tick,15000);
+let apps=[];try{apps=JSON.parse(Native.apps())}catch(e){}
+function color(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+function render(f){const g=$('apps');g.innerHTML='';f=(f||'').toLowerCase();
+ apps.filter(a=>a.n.toLowerCase().includes(f)).forEach(a=>{
+  const b=document.createElement('button');b.className='ap';
+  const i=document.createElement('i');i.textContent=a.n.charAt(0).toUpperCase();
+  const c=color(a.n);i.style.color='hsl('+c+',100%,70%)';i.style.borderColor='hsla('+c+',100%,60%,.45)';
+  const sp=document.createElement('span');sp.textContent=a.n;
+  b.append(i,sp);b.onclick=()=>Native.launch(a.p);g.appendChild(b)})}
+render('');
+function speak(t){$('tr').textContent=t;setState('speak');Native.say(t);setTimeout(()=>setState('idle'),1800)}
+function go(url,msg){speak(msg);Native.open(url)}
+function handle(raw){const t=raw.trim(),l=t.toLowerCase();if(!l){setState('idle');return}
+ $('tr').textContent=t;setState('think');
+ let m;
+ if(m=l.match(/^(?:open|launch|start)\s+(.+)/)){
+  if(Native.openByName(m[1]))speak('Opening '+m[1]);else speak('I could not find '+m[1]);return}
+ if(m=l.match(/^(?:youtube|play)\s+(.+)/)){go('https://www.youtube.com/results?search_query='+encodeURIComponent(m[1]),'Searching YouTube for '+m[1]);return}
+ if(m=l.match(/^spotify\s+(.+)/)){go('https://open.spotify.com/search/'+encodeURIComponent(m[1]),'Searching Spotify for '+m[1]);return}
+ if(/\btime\b/.test(l)){speak('It is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));return}
+ m=l.match(/^(?:search|google|find)\s+(.+)/);const s=m?m[1]:t;
+ go('https://www.google.com/search?q='+encodeURIComponent(s),'Searching for '+s)}
+window.jarvisVoice=t=>{if(t)handle(t);else{$('tr').textContent='Did not catch that';setState('idle')}};
+window.jarvisPartial=t=>{$('tr').textContent=t};
+window.jarvisState=s=>setState(s);
+$('orb').onclick=()=>Native.listen();
+$('b1').onclick=()=>Native.assistantSettings();
+$('b2').onclick=()=>Native.homeSettings();
+$('q').oninput=e=>render(e.target.value);
+$('f').onsubmit=e=>{e.preventDefault();const v=$('q').value;$('q').value='';render('');$('q').blur();handle(v)};
+</script></body></html>
