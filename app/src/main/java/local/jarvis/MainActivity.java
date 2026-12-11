@@ -70,9 +70,7 @@ public class MainActivity extends Activity {
 
  @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
   super.onRequestPermissionsResult(code, p, g);
-  if (code == 7) { if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) startListening(); else notice("Microphone permission denied."); }
- }
-
+   if (code == 8 && g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) callEmergency();
  List<ResolveInfo> launchables() {
   final PackageManager pm = getPackageManager();
   Intent i = new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_LAUNCHER);
