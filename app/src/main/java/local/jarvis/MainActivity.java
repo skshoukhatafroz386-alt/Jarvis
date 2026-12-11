@@ -1,4 +1,5 @@
 package local.jarvis;
+import android.app.KeyguardManager;
 import android.Manifest; import android.app.Activity; import android.content.*; import android.content.pm.*; import android.net.Uri; import android.os.Bundle; import android.speech.*; import android.speech.tts.TextToSpeech; import android.view.View; import android.webkit.*; import android.widget.Toast; import org.json.*; import java.util.*;
 
 public class MainActivity extends Activity {
