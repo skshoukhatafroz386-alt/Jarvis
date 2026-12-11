@@ -88,8 +88,31 @@ public class MainActivity extends Activity {
   try { startActivity(new Intent(action)); }
   catch (Exception e) { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); }
  }
+ void wake() { setShowWhenLocked(true); setTurnScreenOn(true); }
 
- public class Bridge {
+ void unlock() {
+  KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+  if (!km.isKeyguardLocked()) { js("jarvisSay('Already unlocked')"); return; }
+  km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+   @Override public void onDismissSucceeded() { js("jarvisSay('Unlocked')"); }
+   @Override public void onDismissCancelled() { js("jarvisSay('Unlock cancelled')"); }
+   @Override public void onDismissError() { js("jarvisSay('Could not unlock')"); }
+  });
+ }
+
+ String emergencyNumber() { return getSharedPreferences("jarvis", MODE_PRIVATE).getString("em", ""); }
+
+ void callEmergency() {
+  String n = emergencyNumber();
+  if (n.isEmpty()) { notice("Set an emergency number first."); return; }
+  if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+   requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, 8); return;
+  }
+  startActivity(new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + n)));
+ }
+ public class Bridge {  @JavascriptInterface public void unlock() { runOnUiThread(() -> MainActivity.this.unlock()); }
+  @JavascriptInterface public void setEmergency(String n) { getSharedPreferences("jarvis", MODE_PRIVATE).edit().putString("em", n.replaceAll("[^+0-9]", "")).apply(); }
+  @JavascriptInterface public void emergencyCall() { runOnUiThread(() -> callEmergency()); }
   @JavascriptInterface public void listen() { runOnUiThread(() -> startListening()); }
   @JavascriptInterface public void say(String t) { runOnUiThread(() -> { if (ttsReady) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "jarvis"); }); }
   @JavascriptInterface public void open(String url) {
